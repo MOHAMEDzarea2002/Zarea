@@ -3,17 +3,22 @@ import { Link, Navigate, useLocation } from 'react-router';
 import { useDispatch, useSelector } from 'react-redux';
 import { Trans, useTranslation } from 'react-i18next';
 import { Eye, EyeOff } from 'lucide-react';
-import { registerUser } from '../features/auth/authThunk';
-import { clearAuthError } from '../features/auth/authSlice';
+import { GoogleLogin } from '@react-oauth/google';
+
+import { registerUser, googleLoginUser } from '../features/auth/authThunk';
+
+import { clearAuthError, setAuthError } from '../features/auth/authSlice';
 
 const inputClass =
   'mt-2 w-full border border-primary/20 bg-white px-4 py-3 text-sm transition-colors focus:border-accent focus:outline-none';
+
 const labelClass = 'text-xs font-medium uppercase tracking-[0.2em] text-primary/70';
 
 export default function RegisterPage() {
   const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const location = useLocation();
+
   const { user, status, error } = useSelector((state: any) => state.auth);
 
   const [form, setForm] = useState({
@@ -23,6 +28,7 @@ export default function RegisterPage() {
     password: '',
     confirmPassword: '',
   });
+
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -32,12 +38,17 @@ export default function RegisterPage() {
 
   const from = location.state?.from;
   const target = from ? `${from.pathname}${from.search ?? ''}` : '/';
+
   if (user) return <Navigate to={target} replace />;
 
   const isLoading = status === 'loading';
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    setForm((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }));
+
     setFormError(null);
   };
 
@@ -48,6 +59,7 @@ export default function RegisterPage() {
       setFormError(t('auth.register.passwordShort'));
       return;
     }
+
     if (form.password !== form.confirmPassword) {
       setFormError(t('auth.register.passwordMismatch'));
       return;
@@ -59,31 +71,47 @@ export default function RegisterPage() {
         email: form.email.trim(),
         phone: form.phone.trim(),
         password: form.password,
-      }),
+      })
     );
   };
 
+  const handleGoogleSuccess = (response: { credential?: string }) => {
+    if (!response.credential) {
+      dispatch(setAuthError('Google authentication failed.'));
+      return;
+    }
+
+    dispatch(googleLoginUser(response.credential));
+  };
+
   const message = formError ?? error;
-  const canSubmit =
-    form.name && form.email && form.phone && form.password && form.confirmPassword;
+
+  const canSubmit = form.name && form.email && form.phone && form.password && form.confirmPassword;
 
   return (
     <section className="flex min-h-[calc(100vh-5rem)] items-center justify-center px-6 py-16 font-body text-primary">
       <div className="w-full max-w-md">
         <header className="text-center">
           <span aria-hidden="true" className="mx-auto mb-6 block h-px w-10 bg-accent" />
+
           <h1 className="font-heading text-5xl font-medium tracking-tight">
             <Trans
               i18nKey="auth.register.title"
-              components={{ accent: <em className="font-normal italic text-accent" /> }}
+              components={{
+                accent: <em className="font-normal italic text-accent" />,
+              }}
             />
           </h1>
+
           <p className="mt-4 text-primary/70">{t('auth.register.subtitle')}</p>
         </header>
 
         <form onSubmit={handleSubmit} className="mt-12 space-y-6" noValidate>
           {message && (
-            <p role="alert" className="border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <p
+              role="alert"
+              className="border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700"
+            >
               {message}
             </p>
           )}
@@ -92,6 +120,7 @@ export default function RegisterPage() {
             <label htmlFor="name" className={labelClass}>
               {t('auth.register.fullName')}
             </label>
+
             <input
               id="name"
               name="name"
@@ -108,6 +137,7 @@ export default function RegisterPage() {
             <label htmlFor="email" className={labelClass}>
               {t('auth.email')}
             </label>
+
             <input
               id="email"
               name="email"
@@ -125,6 +155,7 @@ export default function RegisterPage() {
             <label htmlFor="phone" className={labelClass}>
               {t('auth.register.phone')}
             </label>
+
             <input
               id="phone"
               name="phone"
@@ -142,6 +173,7 @@ export default function RegisterPage() {
             <label htmlFor="password" className={labelClass}>
               {t('auth.password')}
             </label>
+
             <div className="relative">
               <input
                 id="password"
@@ -154,13 +186,18 @@ export default function RegisterPage() {
                 onChange={handleChange}
                 className={`${inputClass} pe-12 text-start`}
               />
+
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                 className="absolute end-3 top-1/2 mt-1 -translate-y-1/2 text-primary/50 transition-colors hover:text-accent"
               >
-                {showPassword ? <EyeOff size={18} strokeWidth={1.5} /> : <Eye size={18} strokeWidth={1.5} />}
+                {showPassword ? (
+                  <EyeOff size={18} strokeWidth={1.5} />
+                ) : (
+                  <Eye size={18} strokeWidth={1.5} />
+                )}
               </button>
             </div>
           </div>
@@ -169,6 +206,7 @@ export default function RegisterPage() {
             <label htmlFor="confirmPassword" className={labelClass}>
               {t('auth.register.confirmPassword')}
             </label>
+
             <input
               id="confirmPassword"
               name="confirmPassword"
@@ -190,6 +228,27 @@ export default function RegisterPage() {
             {isLoading ? t('auth.register.submitting') : t('auth.register.submit')}
           </button>
         </form>
+
+        <div className="my-7 flex items-center gap-4">
+          <span className="h-px flex-1 bg-primary/15" />
+
+          <span className="text-xs uppercase tracking-widest text-primary/50">OR</span>
+
+          <span className="h-px flex-1 bg-primary/15" />
+        </div>
+
+        <div className="flex justify-center">
+          <GoogleLogin
+            onSuccess={handleGoogleSuccess}
+            onError={() => dispatch(setAuthError('Google sign-in failed. Please try again.'))}
+            text="continue_with"
+            theme="outline"
+            shape="rectangular"
+            size="large"
+            width="384"
+         
+          />
+        </div>
 
         <p className="mt-8 text-center text-sm text-primary/70">
           {t('auth.register.haveAccount')}{' '}

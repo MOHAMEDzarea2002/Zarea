@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 
+
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -18,8 +19,10 @@ const userSchema = new mongoose.Schema(
 
     password: {
       type: String,
-      required: true,
       minlength: 6,
+      required: function () {
+        return !this.googleId;
+      },
     },
 
     phone: {
@@ -31,11 +34,18 @@ const userSchema = new mongoose.Schema(
       enum: ["customer", "admin"],
       default: "customer",
     },
+
+    googleId: {
+      type: String,
+      unique: true,
+      sparse: true,
+    },
   },
   {
     timestamps: true,
   }
 );
+
 
 const User = mongoose.model('User',userSchema)
 module.exports = User
