@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../app/hooks';
 import {
@@ -9,7 +9,7 @@ import {
 } from '../features/categories/categoriesThunk';
 import { clearCategoryActionError } from '../features/categories/categoriesSlice';
 import Modal from '../components/common/Modal';
-import type { Category, CategoryInput } from '../types/types';
+import type { Category } from '../types/types';
 
 type Dialog =
   | { type: 'form'; category: Category | null }
@@ -33,11 +33,11 @@ export default function CategoriesPage() {
     setDialog(next);
   };
 
-  const handleSave = async (values: CategoryInput) => {
+  const handleSave = async (form: FormData) => {
     const result =
       dialog?.type === 'form' && dialog.category
-        ? await dispatch(updateCategory({ id: dialog.category._id, body: values }))
-        : await dispatch(createCategory(values));
+        ? await dispatch(updateCategory({ id: dialog.category._id, form }))
+        : await dispatch(createCategory(form));
 
     if (result.meta.requestStatus === 'fulfilled') {
       setDialog(null);
@@ -70,7 +70,6 @@ export default function CategoriesPage() {
         </button>
       </header>
 
-      {/* خطأ من الحذف أو الحفظ، زي "القسم فيه منتجات" */}
       {actionError && !dialog && (
         <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-status-cancelled">
           {actionError}
@@ -211,18 +210,41 @@ type CategoryFormProps = {
   category: Category | null;
   saving: boolean;
   error: string | null;
-  onSubmit: (values: CategoryInput) => void;
+  onSubmit: (form: FormData) => void;
   onCancel: () => void;
 };
 
 function CategoryForm({ category, saving, error, onSubmit, onCancel }: CategoryFormProps) {
   const [name, setName] = useState(category?.name ?? '');
-  const [image, setImage] = useState(category?.image ?? '');
   const [alt, setAlt] = useState(category?.alt ?? '');
+  const [file, setFile] = useState<File | null>(null);
+  const [localError, setLocalError] = useState<string | null>(null);
+
+  // معاينة الصورة المختارة
+  const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
+  useEffect(() => {
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
+
+  const shownImage = preview ?? category?.image ?? null;
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    onSubmit({ name: name.trim(), image: image.trim(), alt: alt.trim() || undefined });
+    setLocalError(null);
+
+    if (!category && !file) {
+      setLocalError('Category image is required.');
+      return;
+    }
+
+    const form = new FormData();
+    form.append('name', name.trim());
+    form.append('alt', alt.trim());
+    if (file) form.append('image', file);
+
+    onSubmit(form);
   };
 
   return (
@@ -238,27 +260,27 @@ function CategoryForm({ category, saving, error, onSubmit, onCancel }: CategoryF
       </label>
 
       <label className="block">
-        <span className="text-sm font-medium">Image URL</span>
+        <span className="text-sm font-medium">
+          Image {category && <span className="text-muted">(leave empty to keep current)</span>}
+        </span>
         <input
-          required
-          type="url"
-          value={image}
-          onChange={(e) => setImage(e.target.value)}
-          placeholder="https://res.cloudinary.com/..."
-          className={inputClass}
+          type="file"
+          accept="image/*"
+          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+          className="mt-1 block w-full text-sm"
         />
       </label>
 
-      {image && <img src={image} alt="" className="h-32 w-32 rounded-lg object-cover" />}
+      {shownImage && <img src={shownImage} alt="" className="h-32 w-32 rounded-lg object-cover" />}
 
       <label className="block">
         <span className="text-sm font-medium">Alt text</span>
         <input value={alt} onChange={(e) => setAlt(e.target.value)} className={inputClass} />
       </label>
 
-      {error && (
+      {(localError || error) && (
         <p role="alert" className="text-sm text-status-cancelled">
-          {error}
+          {localError ?? error}
         </p>
       )}
 

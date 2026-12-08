@@ -1,5 +1,6 @@
 const category = require("../models/category.model");
 const Product = require("../models/product.model");
+const { uploadCloudinary } = require("../services/upload.service");
 // Controller functions for category operations
 exports.getAllCategories = async (req, res) => {
   try {
@@ -24,32 +25,56 @@ exports.getCategoryById = async (req, res) => {
 
 exports.createCategory = async (req, res) => {
   try {
-    const categories = await category.create(req.body);
-    res.status(201).json({
-      success: true,
-      data: categories
-    });
-  } catch (error) {
-    if(error.name === "ValidationError") {
-     return res.status(400).json({ message:  error.message });
+    if (!req.file) {
+      return res.status(400).json({ message: "Category image is required" });
     }
-    res.status(500).json({ message:  'Internal Server Error' });
-  };
-}
+
+    const image = await uploadCloudinary(req.file.buffer);
+
+    // ناخد الحقول المسموحة بس
+    const created = await category.create({
+      name: req.body.name,
+      alt: req.body.alt,
+      image,
+    });
+
+    res.status(201).json({ success: true, data: created });
+  } catch (error) {
+    if (error.name === "ValidationError") {
+      return res.status(400).json({ message: "Invalid category data" });
+    }
+    console.log(error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
 exports.updateCategory = async (req, res) => {
   try {
-    const categories = await category.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after' ,runValidators: true});
-    if (!categories){
-      return res.status(404).json({
-        message: "Category not found"
-      })
+    const update = {};
+    if (req.body.name !== undefined) update.name = req.body.name;
+    if (req.body.alt !== undefined) update.alt = req.body.alt;
+
+    // الصورة اختيارية في التعديل
+    if (req.file) {
+      update.image = await uploadCloudinary(req.file.buffer);
     }
-    res.status(200).json({
-      success: true,
-      data: categories
+
+    const updated = await category.findByIdAndUpdate(req.params.id, update, {
+      new: true,
+      runValidators: true,
     });
+
+    if (!updated) {
+      return res.status(404).json({ message: "Category not found" });
+    }
+
+    res.status(200).json({ success: true, data: updated });
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    if (error.name === "ValidationError" || error.name === "CastError") {
+      return res.status(400).json({ message: "Invalid category data" });
+    }
+    console.log(error);
+    res.status(500).json({ message: "Internal server error" });
   }
 };
 

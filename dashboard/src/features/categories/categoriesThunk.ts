@@ -1,7 +1,7 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { isAxiosError } from 'axios';
 import * as categoriesService from '../../services/categoriesService';
-import type { Category, CategoryInput } from '../../types/types';
+import type { Category } from '../../types/types';
 
 const getErrorMessage = (err: unknown, fallback: string) =>
   isAxiosError(err) ? (err.response?.data?.message ?? fallback) : fallback;
@@ -14,27 +14,27 @@ export const fetchCategories = createAsyncThunk<Category[], void, { rejectValue:
     } catch (err) {
       return rejectWithValue(getErrorMessage(err, 'Failed to load categories'));
     }
-  }
+  },
 );
 
-export const createCategory = createAsyncThunk<unknown, CategoryInput, { rejectValue: string }>(
+export const createCategory = createAsyncThunk<unknown, FormData, { rejectValue: string }>(
   'categories/create',
-  async (body, { rejectWithValue }) => {
+  async (form, { rejectWithValue }) => {
     try {
-      return await categoriesService.createCategory(body);
+      return await categoriesService.createCategory(form);
     } catch (err) {
       return rejectWithValue(getErrorMessage(err, 'Failed to create category'));
     }
-  }
+  },
 );
 
 export const updateCategory = createAsyncThunk<
   unknown,
-  { id: string; body: Partial<CategoryInput> },
+  { id: string; form: FormData },
   { rejectValue: string }
->('categories/update', async ({ id, body }, { rejectWithValue }) => {
+>('categories/update', async ({ id, form }, { rejectWithValue }) => {
   try {
-    return await categoriesService.updateCategory(id, body);
+    return await categoriesService.updateCategory(id, form);
   } catch (err) {
     return rejectWithValue(getErrorMessage(err, 'Failed to update category'));
   }
@@ -48,5 +48,5 @@ export const deleteCategory = createAsyncThunk<unknown, string, { rejectValue: s
     } catch (err) {
       return rejectWithValue(getErrorMessage(err, 'Failed to delete category'));
     }
-  }
+  },
 );
