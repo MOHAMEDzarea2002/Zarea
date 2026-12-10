@@ -120,7 +120,12 @@
     "increase": "Increase quantity",
     "showImage": "Show image {{n}}",
     "notFound": "Product not found",
-    "backToShop": "Back to shop"
+    "backToShop": "Back to shop",
+    "quickView": "Quick view",
+    "viewDetails": "View full details",
+    "close": "Close",
+    "viewBagBtn": "View bag",
+    "continueShopping": "Continue shopping"
   },
   "cart": {
     "title": "Shopping <accent>Bag</accent>",

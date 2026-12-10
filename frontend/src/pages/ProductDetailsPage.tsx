@@ -13,7 +13,7 @@ export default function ProductDetailsPage() {
   const dispatch = useDispatch<any>();
 
   const { selected, detailStatus, detailError } = useSelector((s: any) => s.products);
-  // متعرضش منتج قديم لو العميل راح لمنتج تاني
+  
   const product: Product | null = selected?._id === id ? selected : null;
 
   useEffect(() => {

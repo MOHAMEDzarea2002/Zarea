@@ -9,7 +9,6 @@ import { useLabels } from '../../i18n/useLabels';
 import type { Product } from '../../types/types';
 import OptionButton from './OptionButton';
 import ProductGallery from './ProductGallery';
-import WishlistButton from '../wishlist/WishlistButton';
 
 export default function ProductDetails({ product }: { product: Product }) {
   const { t } = useTranslation();
@@ -33,12 +32,7 @@ export default function ProductDetails({ product }: { product: Product }) {
   const variant = variants.find((v) => v.color === color && v.size === size);
   const stock = variant?.stock ?? 0;
   const inStock = isActive && stock > 0;
-const wishlistItem = {
-  _id: product._id,
-  name: product.name,
-  price: product.price,
-  image: product.images?.[0] ?? '',
-};
+
   const isSizeAvailable = (s: string, c: string) =>
     variants.some((v) => v.color === c && v.size === s && v.stock > 0);
 
@@ -171,19 +165,19 @@ const wishlistItem = {
               )}
             </p>
 
-            {/* Quantity + Add + Wishlist */}
-            <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-              <div className="flex h-14 items-center border border-primary/20">
+            {/* Quantity + Add: صف واحد حتى على الموبايل */}
+            <div className="mt-8 flex gap-3 sm:gap-4">
+              <div className="flex h-14 shrink-0 items-center border border-primary/20">
                 <button
                   type="button"
                   aria-label={t('product.decrease')}
                   disabled={quantity <= 1}
                   onClick={() => setQuantity((q) => q - 1)}
-                  className="flex h-full w-12 items-center justify-center transition-colors hover:text-accent disabled:opacity-30"
+                  className="flex h-full w-11 items-center justify-center transition-colors hover:text-accent disabled:opacity-30 sm:w-12"
                 >
                   <Minus size={16} strokeWidth={1.5} />
                 </button>
-                <span className="w-10 text-center text-sm" aria-live="polite">
+                <span className="w-8 text-center text-sm sm:w-10" aria-live="polite">
                   {quantity}
                 </span>
                 <button
@@ -191,7 +185,7 @@ const wishlistItem = {
                   aria-label={t('product.increase')}
                   disabled={quantity >= stock}
                   onClick={() => setQuantity((q) => q + 1)}
-                  className="flex h-full w-12 items-center justify-center transition-colors hover:text-accent disabled:opacity-30"
+                  className="flex h-full w-11 items-center justify-center transition-colors hover:text-accent disabled:opacity-30 sm:w-12"
                 >
                   <Plus size={16} strokeWidth={1.5} />
                 </button>
@@ -201,25 +195,33 @@ const wishlistItem = {
                 type="button"
                 onClick={handleAddToCart}
                 disabled={!inStock}
-                className="h-14 flex-1 bg-primary px-8 text-sm font-medium uppercase tracking-[0.15em] text-secondary transition-colors duration-300 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50"
+                className="h-14 min-w-0 flex-1 bg-primary px-4 text-xs font-medium uppercase tracking-[0.15em] text-secondary transition-colors duration-300 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 sm:px-8 sm:text-sm"
               >
                 {inStock ? t('product.addToBag') : t('product.unavailable')}
               </button>
-
-              <WishlistButton product={wishlistItem} />
             </div>
 
             {added && (
-              <p role="status" className="mt-5 flex items-center gap-2 text-sm">
-                <Check size={16} strokeWidth={1.5} className="text-accent" />
-                {t('product.added')}{' '}
-                <Link
-                  to="/cart"
-                  className="font-medium underline underline-offset-4 hover:text-accent"
-                >
-                  {t('product.viewBag')}
-                </Link>
-              </p>
+              <div role="status" className="mt-6 border-t border-primary/10 pt-6">
+                <p className="flex items-center gap-2 text-sm">
+                  <Check size={16} strokeWidth={1.5} className="text-accent" />
+                  {t('product.added')}
+                </p>
+                <div className="mt-4 flex gap-3 sm:gap-4">
+                  <Link
+                    to="/cart"
+                    className="flex h-14 flex-1 items-center justify-center bg-accent px-4 text-xs font-medium uppercase tracking-[0.15em] text-white transition-colors duration-300 hover:bg-primary sm:text-sm"
+                  >
+                    {t('product.viewBagBtn')}
+                  </Link>
+                  <Link
+                    to="/shop"
+                    className="flex h-14 flex-1 items-center justify-center border border-primary/20 px-4 text-xs font-medium uppercase tracking-[0.15em] transition-colors duration-300 hover:border-primary sm:text-sm"
+                  >
+                    {t('product.continueShopping')}
+                  </Link>
+                </div>
+              </div>
             )}
           </div>
         </div>

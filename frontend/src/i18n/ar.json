@@ -124,7 +124,12 @@
     "increase": "زيادة الكمية",
     "showImage": "عرض الصورة {{n}}",
     "notFound": "المنتج غير موجود",
-    "backToShop": "العودة إلى المتجر"
+    "backToShop": "العودة إلى المتجر",
+    "quickView": "نظرة سريعة",
+    "viewDetails": "عرض التفاصيل كاملة",
+    "close": "إغلاق",
+    "viewBagBtn": "عرض السلة",
+    "continueShopping": "مواصلة التسوق"
   },
   "cart": {
     "title": "سلة <accent>التسوق</accent>",
