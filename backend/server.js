@@ -52,9 +52,17 @@ const port = process.env.PORT || 5000;
 const startServer = async () => {
   await connectDB();
 
-  app.listen(port, () => {
-    console.log(`Server running on port ${port}`);
-  });
+  // On Vercel the app is exported as a serverless handler, so no port to listen on.
+  if (!process.env.VERCEL) {
+    app.listen(port, () => {
+      console.log(`Server running on port ${port}`);
+    });
+  }
 };
 
-startServer();
+// On Vercel the app is exported as a serverless handler instead of listening on a port.
+if (!process.env.VERCEL) {
+  startServer();
+}
+
+module.exports = app;
