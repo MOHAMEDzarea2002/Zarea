@@ -2,7 +2,8 @@
   "common": {
     "currency": "EGP",
     "total": "Total",
-    "optional": "optional"
+    "optional": "optional",
+    "loading": "Loading..."
   },
   "language": {
     "switchTo": "العربية",
