@@ -2,7 +2,8 @@
   "common": {
     "currency": "ج.م",
     "total": "الإجمالي",
-    "optional": "اختياري"
+    "optional": "اختياري",
+    "loading": "جارٍ التحميل..."
   },
   "language": {
     "switchTo": "English",
