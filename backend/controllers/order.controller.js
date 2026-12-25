@@ -166,9 +166,13 @@ const createOrder = async (req, res) => {
       throw err;
     }
 
-    notifyNewOrder(order).catch((err) =>
-      console.error("Telegram notify failed:", err.message)
-    );
+    // بنستنى الإرسال بدل ما نسيبه في الخلفية:
+    // Vercel بيجمّد الفانكشن بعد ما يرجّع الرد، فالطلب اللي في الخلفية بيضيع
+    try {
+      await notifyNewOrder(order);
+    } catch (err) {
+      console.error("Telegram notify failed:", err.message);
+    }
 
     // 10. Response
     return res.status(201).json({
