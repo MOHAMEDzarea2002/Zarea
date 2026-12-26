@@ -158,6 +158,12 @@ const login = async (req, res) => {
       user.password
     );
 
+    if (!isPasswordValid) {
+      return res.status(400).json({
+        error: "Invalid credentials",
+      });
+    }
+
     const token = jwt.sign(
       { id: user._id, role: user.role },
       process.env.JWT_SECRET,
