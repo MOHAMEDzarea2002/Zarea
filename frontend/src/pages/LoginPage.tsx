@@ -7,7 +7,7 @@ import { GoogleLogin } from '@react-oauth/google';
 
 import { loginUser, googleLoginUser } from '../features/auth/authThunk';
 import { clearAuthError, setAuthError } from '../features/auth/authSlice';
-
+import { DASHBOARD_URL } from '../config/config';
 export default function LoginPage() {
   const { t } = useTranslation();
   const dispatch = useDispatch<any>();
@@ -26,7 +26,16 @@ export default function LoginPage() {
   const from = location.state?.from;
   const target = from ? `${from.pathname}${from.search ?? ''}` : '/';
 
-  if (user) return <Navigate to={target} replace />;
+const goToDashboard = user?.role === 'admin' && !from;
+
+useEffect(() => {
+  if (goToDashboard) window.location.replace(DASHBOARD_URL);
+}, [goToDashboard]);
+
+if (goToDashboard) return null;
+
+if (user) return <Navigate to={target} replace />;
+
 
   const isLoading = status === 'loading';
 
@@ -157,7 +166,7 @@ export default function LoginPage() {
             shape="rectangular"
             size="large"
             width="384"
-        
+
           />
         </div>
 
