@@ -55,8 +55,8 @@ export default function CheckoutPage() {
     form.street.trim() &&
     (!isInstaPay || paymentReference.trim());
 
-  // مفيش حاجة في الـ cart
-  if (items.length === 0) return <Navigate to="/cart" replace />;
+  // مفيش حاجة في الـ cart — إلا لو الطلب لسه اتعمل، ساعتها منقفلش الطريق على صفحة التأكيد
+  if (items.length === 0 && createStatus !== 'succeeded') return <Navigate to="/cart" replace />;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
