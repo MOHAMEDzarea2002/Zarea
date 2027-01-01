@@ -8,6 +8,7 @@ import RegisterPage from '../pages/RegisterPage';
 import ProductDetailsPage from '../pages/ProductDetailsPage';
 import CartPage from '../pages/CartPage';
 import CheckoutPage from '../pages/CheckoutPage';
+import OrderConfirmationPage from '../pages/OrderConfirmationPage';
 import AccountPage from '../pages/AccountPage';
 import AboutPage from '../pages/AboutPage';
 import ContactPage from '../pages/ContactPage';
@@ -34,6 +35,7 @@ export default function AppRoutes() {
         {/* ProtectedRoute */}
         <Route element={<ProtectedRoute />}>
           <Route path="/checkout" element={<CheckoutPage />} />
+          <Route path="/order-confirmation" element={<OrderConfirmationPage />} />
           <Route path="/account" element={<AccountPage />} />
         </Route>
       </Route>
